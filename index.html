@@ -1,228 +1,1211 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QuickBook</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickBook Pro - Smart Appointment Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f7ff;
+        --card: #ffffff;
+        --surface: #f0f4ff;
+        --text: #1a1c44;
+        --muted: #6268a3;
+        --primary: #5b5ef7;
+        --primary-soft: #ebe9ff;
+        --success: #16b886;
+        --warning: #ff9f43;
+        --danger: #ff5d7a;
+        --border: #dfe4ff;
+        --shadow: 0 12px 30px rgba(76, 64, 170, 0.13);
+      }
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+      body.dark {
+        --bg: #151334;
+        --card: #1d1a45;
+        --surface: #272161;
+        --text: #edf0ff;
+        --muted: #b6b8ee;
+        --primary: #8b7dff;
+        --primary-soft: #342d7f;
+        --success: #33d6a5;
+        --warning: #ffbf55;
+        --danger: #ff7ca0;
+        --border: #3a3678;
+        --shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+      }
 
-<style>
-body {
-  font-family: 'Poppins', sans-serif;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  margin: 0;
-  color: #333;
-}
+      * {
+        box-sizing: border-box;
+      }
 
-.container {
-  max-width: 500px;
-  margin: auto;
-  margin-top: 40px;
-  background: white;
-  padding: 25px;
-  border-radius: 15px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-}
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
 
-h2 {
-  text-align: center;
-}
+      body {
+        font-family: "Poppins", sans-serif;
+        background: radial-gradient(circle at top right, rgba(91, 94, 247, 0.22), transparent 42%),
+          radial-gradient(circle at 15% 20%, rgba(255, 93, 122, 0.12), transparent 36%),
+          radial-gradient(circle at 80% 90%, rgba(22, 184, 134, 0.11), transparent 34%),
+          var(--bg);
+        color: var(--text);
+        transition: background-color 0.25s ease, color 0.25s ease;
+      }
 
-input, select {
-  width: 100%;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-}
+      .loader {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        z-index: 999;
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
 
-button {
-  width: 100%;
-  padding: 12px;
-  margin-top: 15px;
-  border-radius: 8px;
-  border: none;
-  background: #667eea;
-  color: white;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
-}
+      .loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
 
-button:hover {
-  background: #5a67d8;
-}
+      .spinner {
+        width: 54px;
+        height: 54px;
+        border: 5px solid rgba(58, 111, 247, 0.2);
+        border-top-color: var(--primary);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
 
-.hidden {
-  display: none;
-}
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
 
-.card {
-  background: #f9f9f9;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 10px;
-  border-left: 5px solid #667eea;
-}
+      .app-shell {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px;
+      }
 
-.status {
-  font-size: 13px;
-  margin-top: 5px;
-}
+      .topbar {
+        background: linear-gradient(135deg, rgba(91, 94, 247, 0.09), rgba(255, 93, 122, 0.08)), var(--card);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        border-radius: 18px;
+        padding: 16px 20px;
+        margin-bottom: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
 
-.approved { color: green; }
-.rejected { color: red; }
-.pending { color: orange; }
+      .brand h1 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
 
-.nav {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-}
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
 
-.small-btn {
-  width: auto;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-</style>
+      .inline-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
 
-</head>
-<body>
+      .badge {
+        background: linear-gradient(135deg, rgba(91, 94, 247, 0.12), rgba(255, 159, 67, 0.13));
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
 
-<div class="container" id="auth">
-  <h2>QuickBook</h2>
-  <input type="text" id="username" placeholder="Enter your name">
-  <button onclick="login()">Continue</button>
-</div>
+      .hidden {
+        display: none !important;
+      }
 
-<div class="container hidden" id="userPanel">
-  <div class="nav">
-    <h3>Book Appointment</h3>
-    <button class="small-btn" onclick="goAdmin()">Admin</button>
-  </div>
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 16px;
+      }
 
-  <select id="service">
-    <option>Consultation</option>
-    <option>Checkup</option>
-  </select>
+      .card {
+        background: linear-gradient(145deg, rgba(91, 94, 247, 0.04), rgba(255, 93, 122, 0.03)), var(--card);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
 
-  <input type="date" id="date">
-  <input type="time" id="time">
+      .auth-layout .card {
+        grid-column: span 12;
+      }
 
-  <button onclick="book()">Book Appointment</button>
+      @media (min-width: 860px) {
+        .auth-layout .card {
+          grid-column: span 6;
+        }
+      }
 
-  <h3>Your Appointments</h3>
-  <div id="appointments"></div>
-</div>
+      .section-title {
+        margin: 0 0 6px;
+        font-size: 1rem;
+      }
 
-<div class="container hidden" id="adminPanel">
-  <div class="nav">
-    <h3>Admin Panel</h3>
-    <button class="small-btn" onclick="goUser()">Back</button>
-  </div>
-  <div id="allAppointments"></div>
-</div>
+      .section-subtitle {
+        margin: 0 0 16px;
+        font-size: 0.87rem;
+        color: var(--muted);
+      }
 
-<script>
-let currentUser = null;
-let appointments = JSON.parse(localStorage.getItem("appointments")) || [];
+      label {
+        display: block;
+        font-size: 0.84rem;
+        margin-bottom: 6px;
+        font-weight: 500;
+      }
 
-function save() {
-  localStorage.setItem("appointments", JSON.stringify(appointments));
-}
+      .field {
+        margin-bottom: 13px;
+      }
 
-function login() {
-  let name = document.getElementById("username").value;
-  if (!name) return alert("Enter name");
+      input,
+      select,
+      button {
+        font-family: inherit;
+      }
 
-  currentUser = name;
-  document.getElementById("auth").classList.add("hidden");
-  document.getElementById("userPanel").classList.remove("hidden");
+      input,
+      select {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 11px 12px;
+        outline: none;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+      }
 
-  loadAppointments();
-}
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+        transform: translateY(-1px);
+      }
 
-function book() {
-  let service = document.getElementById("service").value;
-  let date = document.getElementById("date").value;
-  let time = document.getElementById("time").value;
+      .form-error {
+        color: var(--danger);
+        font-size: 0.78rem;
+        min-height: 16px;
+        margin-top: 3px;
+      }
 
-  if (!date || !time) return alert("Fill all fields");
+      .btn {
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: transform 0.18s ease, box-shadow 0.2s ease;
+      }
 
-  let exists = appointments.find(a => a.date === date && a.time === time);
-  if (exists) return alert("This time is already booked");
+      .btn:hover {
+        transform: translateY(-2px);
+      }
 
-  appointments.push({
-    user: currentUser,
-    service,
-    date,
-    time,
-    status: "Pending"
-  });
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), #7b7cff, #ff6f91);
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(105, 92, 245, 0.38);
+      }
 
-  save();
-  loadAppointments();
-}
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
 
-function loadAppointments() {
-  let container = document.getElementById("appointments");
-  container.innerHTML = "";
+      .btn-danger {
+        background: rgba(226, 83, 83, 0.14);
+        color: var(--danger);
+        border: 1px solid rgba(226, 83, 83, 0.32);
+      }
 
-  appointments
-    .filter(a => a.user === currentUser)
-    .forEach(a => {
-      container.innerHTML += `
-        <div class="card">
-          <b>${a.service}</b><br>
-          ${a.date} - ${a.time}
-          <div class="status ${a.status.toLowerCase()}">${a.status}</div>
+      .dashboard-layout > .card {
+        grid-column: span 12;
+      }
+
+      @media (min-width: 980px) {
+        .dashboard-layout > .card.main {
+          grid-column: span 8;
+        }
+
+        .dashboard-layout > .card.side {
+          grid-column: span 4;
+        }
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .hint-row {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+      }
+
+      .chip {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .chip.clickable {
+        cursor: pointer;
+        color: var(--primary);
+        border-color: rgba(58, 111, 247, 0.34);
+      }
+
+      .chip.clickable:hover {
+        transform: translateY(-1px);
+      }
+
+      .appointments {
+        display: grid;
+        gap: 12px;
+      }
+
+      .appointment-card {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        background: linear-gradient(135deg, rgba(91, 94, 247, 0.1), rgba(22, 184, 134, 0.05), rgba(255, 93, 122, 0.06));
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .appointment-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(58, 111, 247, 0.45);
+      }
+
+      .appointment-meta h4 {
+        margin: 0 0 5px;
+        font-size: 0.95rem;
+      }
+
+      .appointment-meta p {
+        margin: 3px 0;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .status {
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 5px 9px;
+        color: #fff;
+        align-self: flex-start;
+      }
+
+      .status.Pending {
+        background: linear-gradient(135deg, #ff9f43, #ffc056);
+      }
+
+      .status.Approved {
+        background: linear-gradient(135deg, #16b886, #37dca8);
+      }
+
+      .status.Rejected {
+        background: linear-gradient(135deg, #ff5d7a, #ff809c);
+      }
+
+      .action-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: flex-end;
+      }
+
+      .empty {
+        border: 1px dashed var(--border);
+        border-radius: 14px;
+        background: var(--surface);
+        padding: 22px 14px;
+        text-align: center;
+      }
+
+      .empty h4 {
+        margin: 0 0 8px;
+      }
+
+      .empty p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.87rem;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+        margin-top: 8px;
+      }
+
+      .stat {
+        background: linear-gradient(135deg, rgba(91, 94, 247, 0.12), rgba(255, 159, 67, 0.1));
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+      }
+
+      .stat small {
+        color: var(--muted);
+        font-size: 0.73rem;
+      }
+
+      .stat h3 {
+        margin: 5px 0 0;
+        font-size: 1rem;
+      }
+
+      .calendar {
+        margin-top: 14px;
+      }
+
+      .ideas {
+        margin-top: 14px;
+        padding: 12px;
+        background: var(--surface);
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+      }
+
+      .ideas h4 {
+        margin: 0 0 6px;
+        font-size: 0.88rem;
+      }
+
+      .ideas p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.77rem;
+        line-height: 1.45;
+      }
+
+      .calendar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+
+      .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+      }
+
+      .calendar-cell {
+        min-height: 54px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        padding: 6px;
+        font-size: 0.74rem;
+      }
+
+      .calendar-cell.dim {
+        opacity: 0.45;
+      }
+
+      .calendar-cell .count {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 6px;
+        border-radius: 999px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, rgba(91, 94, 247, 0.2), rgba(255, 93, 122, 0.2));
+        color: #5144d3;
+      }
+
+      .toast-wrap {
+        position: fixed;
+        right: 18px;
+        top: 18px;
+        z-index: 1000;
+        display: grid;
+        gap: 9px;
+      }
+
+      .toast {
+        background: var(--card);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--primary);
+        padding: 10px 12px;
+        border-radius: 12px;
+        min-width: 220px;
+        max-width: 320px;
+        animation: toastIn 0.24s ease;
+      }
+
+      .toast.success {
+        border-left-color: #20cb95;
+      }
+      .toast.warning {
+        border-left-color: #ffac49;
+      }
+      .toast.error {
+        border-left-color: #ff6d90;
+      }
+
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateY(-9px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="loader" id="loader">
+      <div class="spinner" aria-label="Loading QuickBook Pro"></div>
+    </div>
+
+    <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1>QuickBook Pro</h1>
+          <p>Smart Appointment Booking Platform</p>
         </div>
-      `;
-    });
-}
+        <div class="inline-actions">
+          <button class="btn btn-secondary" id="themeBtn">Dark mode</button>
+          <span class="badge" id="sessionBadge">Not logged in</span>
+          <button class="btn btn-secondary hidden" id="logoutBtn">Logout</button>
+        </div>
+      </header>
 
-function goAdmin() {
-  document.getElementById("userPanel").classList.add("hidden");
-  document.getElementById("adminPanel").classList.remove("hidden");
-  loadAdmin();
-}
+      <section id="authSection" class="grid auth-layout">
+        <article class="card">
+          <h2 class="section-title">User Login</h2>
+          <p class="section-subtitle">Enter your name to start booking appointments.</p>
+          <form id="userLoginForm" novalidate>
+            <div class="field">
+              <label for="userName">Full Name</label>
+              <input id="userName" type="text" placeholder="John Doe" maxlength="50" />
+              <div class="form-error" id="userNameError"></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Continue as User</button>
+          </form>
+        </article>
 
-function goUser() {
-  document.getElementById("adminPanel").classList.add("hidden");
-  document.getElementById("userPanel").classList.remove("hidden");
-}
+        <article class="card">
+          <h2 class="section-title">Admin Access</h2>
+          <p class="section-subtitle">Manage all appointments and approval workflow.</p>
+          <form id="adminLoginForm" novalidate>
+            <div class="field">
+              <label for="adminPassword">Password</label>
+              <input id="adminPassword" type="password" placeholder="Enter admin password" />
+              <div class="form-error" id="adminPasswordError"></div>
+            </div>
+            <button class="btn btn-primary" type="submit">Login as Admin</button>
+          </form>
+        </article>
+      </section>
 
-function loadAdmin() {
-  let container = document.getElementById("allAppointments");
-  container.innerHTML = "";
+      <section id="userSection" class="grid dashboard-layout hidden">
+        <article class="card main">
+          <h3 class="section-title">Book Appointment</h3>
+          <p class="section-subtitle">Submit a request. Status starts as pending until reviewed.</p>
+          <form id="bookForm" novalidate>
+            <div class="toolbar">
+              <div class="field">
+                <label for="service">Service</label>
+                <select id="service">
+                  <option value="">Select service</option>
+                  <option>Consultation</option>
+                  <option>Checkup</option>
+                  <option>Dental Care</option>
+                  <option>Therapy Session</option>
+                  <option>Vaccination</option>
+                </select>
+                <div class="form-error" id="serviceError"></div>
+              </div>
+              <div class="field">
+                <label for="date">Date</label>
+                <input id="date" type="date" />
+                <div class="form-error" id="dateError"></div>
+              </div>
+              <div class="field">
+                <label for="time">Time</label>
+                <input id="time" type="time" />
+                <div class="form-error" id="timeError"></div>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Book Appointment</button>
+            <div class="hint-row" id="slotHints"></div>
+          </form>
+        </article>
 
-  appointments.forEach((a, i) => {
-    container.innerHTML += `
-      <div class="card">
-        <b>${a.user}</b> - ${a.service}<br>
-        ${a.date} ${a.time}
-        <div class="status ${a.status.toLowerCase()}">${a.status}</div>
-        <button class="small-btn" onclick="approve(${i})">Approve</button>
-        <button class="small-btn" onclick="reject(${i})">Reject</button>
-      </div>
-    `;
-  });
-}
+        <article class="card side">
+          <h3 class="section-title">Your Snapshot</h3>
+          <p class="section-subtitle">Quick status view of your bookings.</p>
+          <div class="stats" id="userStats"></div>
+        </article>
 
-function approve(i) {
-  appointments[i].status = "Approved";
-  save();
-  loadAdmin();
-}
+        <article class="card main">
+          <h3 class="section-title">My Appointments</h3>
+          <p class="section-subtitle">Track your requests with real-time status updates.</p>
+          <div class="toolbar">
+            <select id="userStatusFilter">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <input id="userDateFilter" type="date" />
+            <input id="userSearchFilter" type="text" placeholder="Search service/ref..." />
+            <select id="userSortFilter">
+              <option value="asc">Sort: Earliest</option>
+              <option value="desc">Sort: Latest</option>
+            </select>
+          </div>
+          <div class="appointments" id="userAppointments"></div>
+        </article>
 
-function reject(i) {
-  appointments[i].status = "Rejected";
-  save();
-  loadAdmin();
-}
-</script>
+        <article class="card side">
+          <h3 class="section-title">Calendar View</h3>
+          <p class="section-subtitle">Monthly overview with booking counts.</p>
+          <div class="calendar" id="userCalendar"></div>
+        </article>
+      </section>
 
-</body>
+      <section id="adminSection" class="grid dashboard-layout hidden">
+        <article class="card main">
+          <h3 class="section-title">Admin Dashboard</h3>
+          <p class="section-subtitle">Review, approve, or reject appointments instantly.</p>
+          <div class="toolbar">
+            <select id="adminStatusFilter">
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <input id="adminDateFilter" type="date" />
+            <input id="adminSearchFilter" type="text" placeholder="Search user/service/ref..." />
+            <select id="adminSortFilter">
+              <option value="asc">Sort: Earliest</option>
+              <option value="desc">Sort: Latest</option>
+            </select>
+            <button class="btn btn-secondary" id="exportCsvBtn" type="button">Export CSV</button>
+          </div>
+          <div class="appointments" id="adminAppointments"></div>
+        </article>
+
+        <article class="card side">
+          <h3 class="section-title">System Metrics</h3>
+          <p class="section-subtitle">Live totals from stored local data.</p>
+          <div class="stats" id="adminStats"></div>
+          <div class="calendar" id="adminCalendar"></div>
+          <div class="ideas">
+            <h4>Pro Enhancement Ideas</h4>
+            <p>
+              Add SMS/email reminders, role-based staff routing, recurring appointments, analytics trends, and
+              API-backed authentication for production rollout.
+            </p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "quickbook_pro_appointments";
+      const SESSION_KEY = "quickbook_pro_session";
+      const SECURITY_KEY = "quickbook_pro_admin_security";
+      const MAX_ADMIN_ATTEMPTS = 4;
+      const ADMIN_LOCK_MS = 60 * 1000;
+      const COMMON_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"];
+      const state = {
+        appointments: [],
+        session: null,
+        adminSecurity: { attempts: 0, lockUntil: 0 },
+      };
+
+      const refs = {
+        loader: document.getElementById("loader"),
+        toastWrap: document.getElementById("toastWrap"),
+        authSection: document.getElementById("authSection"),
+        userSection: document.getElementById("userSection"),
+        adminSection: document.getElementById("adminSection"),
+        sessionBadge: document.getElementById("sessionBadge"),
+        logoutBtn: document.getElementById("logoutBtn"),
+        themeBtn: document.getElementById("themeBtn"),
+        userLoginForm: document.getElementById("userLoginForm"),
+        adminLoginForm: document.getElementById("adminLoginForm"),
+        bookForm: document.getElementById("bookForm"),
+        userAppointments: document.getElementById("userAppointments"),
+        adminAppointments: document.getElementById("adminAppointments"),
+        userStats: document.getElementById("userStats"),
+        adminStats: document.getElementById("adminStats"),
+        userCalendar: document.getElementById("userCalendar"),
+        adminCalendar: document.getElementById("adminCalendar"),
+        slotHints: document.getElementById("slotHints"),
+      };
+
+      document.addEventListener("DOMContentLoaded", init);
+
+      function init() {
+        applyPersistedTheme();
+        loadState();
+        attachEvents();
+        updateDateMinimum();
+        render();
+        setTimeout(() => refs.loader.classList.add("hidden"), 650);
+      }
+
+      function attachEvents() {
+        refs.userLoginForm.addEventListener("submit", onUserLogin);
+        refs.adminLoginForm.addEventListener("submit", onAdminLogin);
+        refs.bookForm.addEventListener("submit", onBookAppointment);
+        refs.logoutBtn.addEventListener("click", logout);
+        refs.themeBtn.addEventListener("click", toggleTheme);
+        document.getElementById("userStatusFilter").addEventListener("change", renderUserAppointments);
+        document.getElementById("userDateFilter").addEventListener("change", renderUserAppointments);
+        document.getElementById("userSearchFilter").addEventListener("input", renderUserAppointments);
+        document.getElementById("userSortFilter").addEventListener("change", renderUserAppointments);
+        document.getElementById("adminStatusFilter").addEventListener("change", renderAdminAppointments);
+        document.getElementById("adminDateFilter").addEventListener("change", renderAdminAppointments);
+        document.getElementById("adminSearchFilter").addEventListener("input", renderAdminAppointments);
+        document.getElementById("adminSortFilter").addEventListener("change", renderAdminAppointments);
+        document.getElementById("date").addEventListener("change", renderSlotHints);
+        document.getElementById("exportCsvBtn").addEventListener("click", exportAppointmentsCsv);
+      }
+
+      function loadState() {
+        state.appointments = readJson(STORAGE_KEY, []);
+        state.session = readJson(SESSION_KEY, null);
+        state.adminSecurity = readJson(SECURITY_KEY, { attempts: 0, lockUntil: 0 });
+      }
+
+      function persistAppointments() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.appointments));
+      }
+
+      function persistSession() {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(state.session));
+      }
+
+      function persistSecurityState() {
+        localStorage.setItem(SECURITY_KEY, JSON.stringify(state.adminSecurity));
+      }
+
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function onUserLogin(event) {
+        event.preventDefault();
+        clearError("userNameError");
+        const userName = document.getElementById("userName").value.trim();
+
+        if (!userName || userName.length < 2) {
+          setError("userNameError", "Please enter a valid name (min 2 chars).");
+          return;
+        }
+
+        state.session = { role: "user", name: userName };
+        persistSession();
+        showToast(`Welcome, ${userName}!`, "success");
+        render();
+      }
+
+      function onAdminLogin(event) {
+        event.preventDefault();
+        clearError("adminPasswordError");
+        const password = document.getElementById("adminPassword").value.trim();
+        const lockMs = state.adminSecurity.lockUntil - Date.now();
+
+        if (lockMs > 0) {
+          const seconds = Math.ceil(lockMs / 1000);
+          setError("adminPasswordError", `Too many attempts. Try again in ${seconds}s.`);
+          return;
+        }
+
+        if (!password) {
+          setError("adminPasswordError", "Password is required.");
+          return;
+        }
+
+        state.adminSecurity = { attempts: 0, lockUntil: 0 };
+        persistSecurityState();
+        state.session = { role: "admin", name: "Administrator" };
+        persistSession();
+        document.getElementById("adminPassword").value = "";
+        showToast("Admin session started", "success");
+        render();
+      }
+
+      function onBookAppointment(event) {
+        event.preventDefault();
+        if (!state.session || state.session.role !== "user") return;
+
+        const payload = {
+          service: document.getElementById("service").value.trim(),
+          date: document.getElementById("date").value,
+          time: document.getElementById("time").value,
+          userName: state.session.name,
+        };
+
+        const errors = validateBooking(payload);
+        if (errors.length > 0) {
+          errors.forEach((entry) => setError(entry.target, entry.message));
+          return;
+        }
+
+        if (isDoubleBooked(payload.date, payload.time)) {
+          showToast("Selected date/time is already booked.", "warning");
+          return;
+        }
+
+        const appointment = {
+          id: crypto.randomUUID(),
+          ...payload,
+          status: "Pending",
+          createdAt: new Date().toISOString(),
+        };
+
+        state.appointments.push(appointment);
+        persistAppointments();
+        refs.bookForm.reset();
+        updateDateMinimum();
+        renderSlotHints();
+        showToast("Appointment booked successfully.", "success");
+        render();
+      }
+
+      function validateBooking(payload) {
+        ["serviceError", "dateError", "timeError"].forEach(clearError);
+        const errors = [];
+
+        if (!payload.service) {
+          errors.push({ target: "serviceError", message: "Please choose a service." });
+        }
+
+        if (!payload.date) {
+          errors.push({ target: "dateError", message: "Please choose a date." });
+        } else if (payload.date < getTodayIso()) {
+          errors.push({ target: "dateError", message: "Date cannot be in the past." });
+        }
+
+        if (!payload.time) {
+          errors.push({ target: "timeError", message: "Please choose a time." });
+        }
+
+        return errors;
+      }
+
+      function isDoubleBooked(date, time) {
+        return state.appointments.some((item) => item.date === date && item.time === time);
+      }
+
+      function updateAppointmentStatus(id, status) {
+        const index = state.appointments.findIndex((item) => item.id === id);
+        if (index < 0) return;
+        state.appointments[index].status = status;
+        persistAppointments();
+        showToast(`Appointment ${status.toLowerCase()}.`, status === "Approved" ? "success" : "warning");
+        render();
+      }
+
+      function deleteAppointment(id) {
+        state.appointments = state.appointments.filter((item) => item.id !== id);
+        persistAppointments();
+        showToast("Appointment deleted.", "warning");
+        render();
+      }
+
+      function logout() {
+        state.session = null;
+        persistSession();
+        showToast("Logged out.", "success");
+        render();
+      }
+
+      function render() {
+        toggleVisibilityByRole();
+        renderSessionBadge();
+        renderUserStats();
+        renderAdminStats();
+        renderUserAppointments();
+        renderAdminAppointments();
+        renderCalendar("user");
+        renderCalendar("admin");
+        renderSlotHints();
+      }
+
+      function toggleVisibilityByRole() {
+        const role = state.session?.role || "";
+        refs.authSection.classList.toggle("hidden", !!role);
+        refs.userSection.classList.toggle("hidden", role !== "user");
+        refs.adminSection.classList.toggle("hidden", role !== "admin");
+        refs.logoutBtn.classList.toggle("hidden", !role);
+      }
+
+      function renderSessionBadge() {
+        if (!state.session) {
+          refs.sessionBadge.textContent = "Not logged in";
+          return;
+        }
+
+        refs.sessionBadge.textContent = `${state.session.role.toUpperCase()} • ${state.session.name}`;
+      }
+
+      function renderUserStats() {
+        if (!state.session || state.session.role !== "user") {
+          refs.userStats.innerHTML = "";
+          return;
+        }
+        const mine = state.appointments.filter((item) => item.userName === state.session.name);
+        refs.userStats.innerHTML = renderStatCards(mine);
+      }
+
+      function renderAdminStats() {
+        if (!state.session || state.session.role !== "admin") {
+          refs.adminStats.innerHTML = "";
+          return;
+        }
+        refs.adminStats.innerHTML = renderStatCards(state.appointments);
+      }
+
+      function renderStatCards(items) {
+        const pending = items.filter((a) => a.status === "Pending").length;
+        const approved = items.filter((a) => a.status === "Approved").length;
+        const rejected = items.filter((a) => a.status === "Rejected").length;
+        return `
+          <div class="stat"><small>Pending</small><h3>${pending}</h3></div>
+          <div class="stat"><small>Approved</small><h3>${approved}</h3></div>
+          <div class="stat"><small>Rejected</small><h3>${rejected}</h3></div>
+        `;
+      }
+
+      function renderUserAppointments() {
+        if (!state.session || state.session.role !== "user") return;
+        const holder = refs.userAppointments;
+        const statusFilter = document.getElementById("userStatusFilter").value;
+        const dateFilter = document.getElementById("userDateFilter").value;
+        const search = document.getElementById("userSearchFilter").value.trim().toLowerCase();
+        const sort = document.getElementById("userSortFilter").value;
+
+        const list = state.appointments
+          .filter((item) => item.userName === state.session.name)
+          .filter((item) => statusFilter === "All" || item.status === statusFilter)
+          .filter((item) => !dateFilter || item.date === dateFilter)
+          .filter(
+            (item) =>
+              !search ||
+              item.service.toLowerCase().includes(search) ||
+              item.id.slice(0, 8).toLowerCase().includes(search)
+          )
+          .sort((a, b) =>
+            sort === "desc"
+              ? new Date(`${b.date}T${b.time}`) - new Date(`${a.date}T${a.time}`)
+              : new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`)
+          );
+
+        holder.innerHTML = list.length
+          ? list.map((item) => appointmentCard(item, false)).join("")
+          : emptyState("No appointments yet", "Your bookings will appear here once created.");
+
+        bindDeleteButtons(holder);
+      }
+
+      function renderAdminAppointments() {
+        if (!state.session || state.session.role !== "admin") return;
+        const holder = refs.adminAppointments;
+        const statusFilter = document.getElementById("adminStatusFilter").value;
+        const dateFilter = document.getElementById("adminDateFilter").value;
+        const search = document.getElementById("adminSearchFilter").value.trim().toLowerCase();
+        const sort = document.getElementById("adminSortFilter").value;
+
+        const list = state.appointments
+          .filter((item) => statusFilter === "All" || item.status === statusFilter)
+          .filter((item) => !dateFilter || item.date === dateFilter)
+          .filter(
+            (item) =>
+              !search ||
+              item.service.toLowerCase().includes(search) ||
+              item.userName.toLowerCase().includes(search) ||
+              item.id.slice(0, 8).toLowerCase().includes(search)
+          )
+          .sort((a, b) =>
+            sort === "desc"
+              ? new Date(`${b.date}T${b.time}`) - new Date(`${a.date}T${a.time}`)
+              : new Date(`${a.date}T${a.time}`) - new Date(`${b.date}T${b.time}`)
+          );
+
+        holder.innerHTML = list.length
+          ? list.map((item) => appointmentCard(item, true)).join("")
+          : emptyState("No bookings found", "Try changing status/date filters.");
+
+        bindAdminActions(holder);
+        bindDeleteButtons(holder);
+      }
+
+      function appointmentCard(item, asAdmin) {
+        const actionButtons = asAdmin
+          ? `<div class="action-stack">
+              <button class="btn btn-secondary" data-action="approve" data-id="${item.id}">Approve</button>
+              <button class="btn btn-secondary" data-action="reject" data-id="${item.id}">Reject</button>
+              <button class="btn btn-danger" data-action="delete" data-id="${item.id}">Delete</button>
+            </div>`
+          : `<div class="action-stack">
+              <button class="btn btn-danger" data-action="delete" data-id="${item.id}">Delete</button>
+            </div>`;
+
+        return `
+          <article class="appointment-card">
+            <div class="appointment-meta">
+              <h4>${item.service}</h4>
+              <p><strong>User:</strong> ${item.userName}</p>
+              <p><strong>Date:</strong> ${formatDate(item.date)} at ${item.time}</p>
+              <p><strong>Ref:</strong> ${item.id.slice(0, 8).toUpperCase()}</p>
+            </div>
+            <div>
+              <span class="status ${item.status}">${item.status}</span>
+              ${actionButtons}
+            </div>
+          </article>
+        `;
+      }
+
+      function bindAdminActions(container) {
+        container.querySelectorAll("button[data-action='approve']").forEach((button) => {
+          button.addEventListener("click", () => updateAppointmentStatus(button.dataset.id, "Approved"));
+        });
+        container.querySelectorAll("button[data-action='reject']").forEach((button) => {
+          button.addEventListener("click", () => updateAppointmentStatus(button.dataset.id, "Rejected"));
+        });
+      }
+
+      function bindDeleteButtons(container) {
+        container.querySelectorAll("button[data-action='delete']").forEach((button) => {
+          button.addEventListener("click", () => deleteAppointment(button.dataset.id));
+        });
+      }
+
+      function renderCalendar(role) {
+        const target = role === "admin" ? refs.adminCalendar : refs.userCalendar;
+        const data =
+          role === "admin"
+            ? state.appointments
+            : state.appointments.filter((item) => item.userName === state.session?.name);
+
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const monthName = now.toLocaleString(undefined, { month: "long", year: "numeric" });
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const days = new Date(year, month + 1, 0).getDate();
+        const counts = data.reduce((acc, item) => {
+          if (item.date.startsWith(`${year}-${String(month + 1).padStart(2, "0")}`)) {
+            const day = Number(item.date.split("-")[2]);
+            acc[day] = (acc[day] || 0) + 1;
+          }
+          return acc;
+        }, {});
+
+        let cells = "";
+        for (let i = 0; i < firstWeekday; i++) {
+          cells += `<div class="calendar-cell dim"></div>`;
+        }
+        for (let day = 1; day <= days; day++) {
+          cells += `
+            <div class="calendar-cell">
+              <div>${day}</div>
+              ${counts[day] ? `<span class="count">${counts[day]} booking(s)</span>` : ""}
+            </div>
+          `;
+        }
+
+        target.innerHTML = `
+          <div class="calendar-header">
+            <strong>${monthName}</strong>
+          </div>
+          <div class="calendar-grid">${cells}</div>
+        `;
+      }
+
+      function renderSlotHints() {
+        if (!state.session || state.session.role !== "user") {
+          refs.slotHints.innerHTML = "";
+          return;
+        }
+        const date = document.getElementById("date").value;
+        if (!date) {
+          refs.slotHints.innerHTML = `<span class="chip">Select a date to see suggested slots.</span>`;
+          return;
+        }
+
+        const occupied = new Set(
+          state.appointments.filter((item) => item.date === date).map((item) => item.time)
+        );
+        const available = COMMON_SLOTS.filter((slot) => !occupied.has(slot));
+
+        if (!available.length) {
+          refs.slotHints.innerHTML = `<span class="chip">All common slots are taken for this date.</span>`;
+          return;
+        }
+
+        refs.slotHints.innerHTML = available
+          .slice(0, 5)
+          .map((slot) => `<button class="chip clickable" type="button" data-slot="${slot}">${slot}</button>`)
+          .join("");
+
+        refs.slotHints.querySelectorAll("[data-slot]").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.getElementById("time").value = button.dataset.slot;
+            showToast(`Time set to ${button.dataset.slot}`, "success");
+          });
+        });
+      }
+
+      function exportAppointmentsCsv() {
+        if (!state.session || state.session.role !== "admin") return;
+        if (!state.appointments.length) {
+          showToast("No appointments available to export.", "warning");
+          return;
+        }
+
+        const rows = [
+          ["ID", "User", "Service", "Date", "Time", "Status", "Created At"],
+          ...state.appointments.map((item) => [
+            item.id,
+            item.userName,
+            item.service,
+            item.date,
+            item.time,
+            item.status,
+            item.createdAt,
+          ]),
+        ];
+
+        const csv = rows
+          .map((row) =>
+            row
+              .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+              .join(",")
+          )
+          .join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `quickbook-export-${getTodayIso()}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast("Appointments exported to CSV.", "success");
+      }
+
+      function emptyState(title, note) {
+        return `<div class="empty"><h4>${title}</h4><p>${note}</p></div>`;
+      }
+
+      function showToast(message, variant = "success") {
+        const toast = document.createElement("div");
+        toast.className = `toast ${variant}`;
+        toast.textContent = message;
+        refs.toastWrap.appendChild(toast);
+        setTimeout(() => {
+          toast.remove();
+        }, 2800);
+      }
+
+      function setError(targetId, message) {
+        const target = document.getElementById(targetId);
+        if (target) target.textContent = message;
+      }
+
+      function clearError(targetId) {
+        setError(targetId, "");
+      }
+
+      function formatDate(dateIso) {
+        const date = new Date(dateIso + "T00:00:00");
+        return date.toLocaleDateString(undefined, {
+          weekday: "short",
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      function updateDateMinimum() {
+        const dateInput = document.getElementById("date");
+        dateInput.min = getTodayIso();
+      }
+
+      function getTodayIso() {
+        const now = new Date();
+        const tzOffset = now.getTimezoneOffset() * 60000;
+        return new Date(now - tzOffset).toISOString().split("T")[0];
+      }
+
+      function toggleTheme() {
+        const dark = document.body.classList.toggle("dark");
+        localStorage.setItem("quickbook_pro_theme", dark ? "dark" : "light");
+        refs.themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+      }
+
+      function applyPersistedTheme() {
+        const saved = localStorage.getItem("quickbook_pro_theme");
+        if (saved === "dark") document.body.classList.add("dark");
+        refs.themeBtn.textContent = document.body.classList.contains("dark") ? "Light mode" : "Dark mode";
+      }
+    </script>
+  </body>
 </html>
